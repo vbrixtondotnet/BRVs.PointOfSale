@@ -11,6 +11,8 @@ interface POSButtonProps {
   icon?: string;
   color?: string;
   disabled?: boolean;
+  loading?: boolean;
+  loadingLabel?: string;
   style?: object;
 }
 
@@ -21,6 +23,8 @@ export function POSButton({
   icon,
   color,
   disabled = false,
+  loading = false,
+  loadingLabel,
   style,
 }: POSButtonProps) {
   const {isTablet, touchTarget, fontSize} = useResponsive();
@@ -29,8 +33,9 @@ export function POSButton({
     <Button
       mode={mode}
       onPress={onPress}
-      icon={icon}
-      disabled={disabled}
+      icon={loading ? undefined : icon}
+      loading={loading}
+      disabled={disabled || loading}
       buttonColor={mode === 'contained' ? color ?? colors.primary : undefined}
       textColor={
         mode === 'contained'
@@ -43,7 +48,7 @@ export function POSButton({
       ]}
       labelStyle={{fontSize: fontSize.body, fontWeight: '600'}}
       style={[styles.button, style]}>
-      {label}
+      {loading && loadingLabel ? loadingLabel : label}
     </Button>
   );
 }

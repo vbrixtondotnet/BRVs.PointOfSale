@@ -15,4 +15,6 @@ public class User
     public required string PinCode { get; set; }
 
     public Branch? Branch { get; set; }
+
+    public ICollection<InventoryReportMaster> InventoryReportMasters { get; set; } = [];
 }

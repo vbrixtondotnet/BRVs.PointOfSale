@@ -34,6 +34,12 @@ public class POSDbContext : DbContext
 
     public DbSet<InventoryStart> InventoryStarts => Set<InventoryStart>();
 
+    public DbSet<InventoryReport> InventoryReports => Set<InventoryReport>();
+
+    public DbSet<Replenishment> Replenishments => Set<Replenishment>();
+
+    public DbSet<InventoryReportMaster> InventoryReportMasters => Set<InventoryReportMaster>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -431,6 +437,65 @@ public class POSDbContext : DbContext
                     DateCreated = SeedInventoryStartAuditDate,
                     DateModified = SeedInventoryStartAuditDate,
                 });
+        });
+
+        modelBuilder.Entity<InventoryReportMaster>(entity =>
+        {
+            entity.ToTable("InventoryReportMasters");
+            entity.HasKey(master => master.ReportId);
+            entity.Property(master => master.ReportDate).HasColumnType("date");
+            entity.HasIndex(master => new { master.BranchId, master.ReportDate }).IsUnique();
+
+            entity.HasOne(master => master.User)
+                .WithMany(user => user.InventoryReportMasters)
+                .HasForeignKey(master => master.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(master => master.Branch)
+                .WithMany(branch => branch.InventoryReportMasters)
+                .HasForeignKey(master => master.BranchId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<InventoryReport>(entity =>
+        {
+            entity.ToTable("InventoryReports");
+            entity.HasKey(report => report.Id);
+            entity.Property(report => report.ItemName).IsRequired().HasMaxLength(200);
+            entity.Property(report => report.Unit).IsRequired().HasMaxLength(50);
+            entity.Property(report => report.UnitCost).HasPrecision(18, 2);
+            entity.Property(report => report.QtyStart).IsRequired();
+            entity.Property(report => report.QtyEnd).IsRequired();
+
+            entity.HasOne(report => report.Report)
+                .WithMany(master => master.InventoryReports)
+                .HasForeignKey(report => report.ReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(report => report.InventoryItem)
+                .WithMany(item => item.InventoryReports)
+                .HasForeignKey(report => report.ItemId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Replenishment>(entity =>
+        {
+            entity.ToTable("Replenishments");
+            entity.HasKey(replenishment => replenishment.Id);
+            entity.Property(replenishment => replenishment.ItemName).IsRequired().HasMaxLength(200);
+            entity.Property(replenishment => replenishment.UnitCost).HasPrecision(18, 2);
+            entity.Property(replenishment => replenishment.QtyEnd).IsRequired();
+            entity.Property(replenishment => replenishment.CriticalQty).IsRequired();
+
+            entity.HasOne(replenishment => replenishment.Report)
+                .WithMany(master => master.Replenishments)
+                .HasForeignKey(replenishment => replenishment.ReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(replenishment => replenishment.InventoryItem)
+                .WithMany(item => item.Replenishments)
+                .HasForeignKey(replenishment => replenishment.ItemId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

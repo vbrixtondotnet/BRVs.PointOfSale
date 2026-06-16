@@ -33,8 +33,11 @@ public static class Startup
                 c.RoutePrefix = "swagger";
             });
         }
+        else
+        {
+            app.UseHttpsRedirection();
+        }
 
-        app.UseHttpsRedirection();
         app.UseAuthorization();
         app.MapControllers();
 

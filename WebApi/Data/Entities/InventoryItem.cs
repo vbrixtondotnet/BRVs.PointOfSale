@@ -19,4 +19,8 @@ public class InventoryItem
     public ICollection<BranchInventorySettings> BranchInventorySettings { get; set; } = [];
 
     public ICollection<InventoryStart> InventoryStarts { get; set; } = [];
+
+    public ICollection<InventoryReport> InventoryReports { get; set; } = [];
+
+    public ICollection<Replenishment> Replenishments { get; set; } = [];
 }

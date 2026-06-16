@@ -6,9 +6,9 @@ import {
   calcCost,
   calcUnitsSpent,
   formatCurrency,
-  getReplenishmentItems,
   roundCurrency,
   type InventoryItem,
+  type ReplenishmentItem,
 } from '../data/inventory';
 import {colors} from '../theme/colors';
 import {useResponsive} from '../utils/responsive';
@@ -29,18 +29,20 @@ const REPORT_COLUMNS = [
 const REPLENISHMENT_COLUMNS = [
   {key: 'name', label: 'Item Name', flex: 1.6, numeric: false},
   {key: 'qtyEnd', label: 'Qty End', flex: 1, numeric: true},
-  {key: 'criticalVolume', label: 'Critical Volume', flex: 1.2, numeric: true},
+  {key: 'criticalQty', label: 'Critical Qty', flex: 1.2, numeric: true},
   {key: 'unitCost', label: 'Unit Cost', flex: 1, numeric: true},
 ] as const;
 
 interface InventoryReportDocumentProps {
   items: InventoryItem[];
   reportDate: string;
+  replenishmentItems: ReplenishmentItem[];
 }
 
 export function InventoryReportDocument({
   items,
   reportDate,
+  replenishmentItems,
 }: InventoryReportDocumentProps) {
   const {isTablet, fontSize, spacing, width} = useResponsive();
   const docMaxWidth = isTablet ? Math.min(width * 0.82, 760) : width - spacing * 2;
@@ -55,7 +57,6 @@ export function InventoryReportDocument({
       0,
     ),
   );
-  const replenishmentItems = getReplenishmentItems(items);
   const docMinHeight = docMaxWidth / A4_WIDTH_RATIO;
 
   return (
@@ -223,7 +224,7 @@ export function InventoryReportDocument({
                       numeric
                       style={[styles.cell, {flex: REPLENISHMENT_COLUMNS[2].flex}]}
                       textStyle={[styles.cellText, {fontSize: bodyFont}]}>
-                      {item.criticalVolume}
+                      {item.criticalQty}
                     </DataTable.Cell>
                     <DataTable.Cell
                       numeric

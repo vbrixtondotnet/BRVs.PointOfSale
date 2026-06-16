@@ -1,11 +1,18 @@
-import React, {useCallback, useRef, useState} from 'react';
-import {ScrollView, StyleSheet, View} from 'react-native';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {Dialog, Portal, Text, Button} from 'react-native-paper';
 import {Header} from '../components/Header';
 import {InventoryTable, type InventoryTableHandle} from '../components/InventoryTable';
 import {POSButton} from '../components/POSButton';
 import {useInventoryDraft} from '../context/InventoryDraftContext';
+import {getLatestInventory} from '../services/inventoryService';
+import {API_BASE_URL} from '../services/apiConfig';
 import {colors} from '../theme/colors';
 import {useResponsive} from '../utils/responsive';
 import type {RootStackParamList} from '../navigation/types';
@@ -14,9 +21,46 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Inventory'>;
 
 export function InventoryScreen({navigation}: Props) {
   const {spacing, isTablet} = useResponsive();
-  const {items, getItems, updateQtyEnd, resetItems} = useInventoryDraft();
+  const {items, getItems, updateQtyEnd, initializeItems, resetItems} =
+    useInventoryDraft();
   const tableRef = useRef<InventoryTableHandle>(null);
   const [cancelDialogVisible, setCancelDialogVisible] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchData = async () => {
+      setLoading(true);
+      setLoadError(null);
+
+      try {
+        const data = await getLatestInventory();
+        if (!cancelled) {
+          initializeItems(data);
+        }
+      } catch (error) {
+        console.error('Error fetching inventory:', error);
+        if (!cancelled) {
+          setLoadError(
+            `Unable to load inventory from ${API_BASE_URL}. ` +
+              'Ensure the API is running (dotnet run) and rebuild the app after native config changes.',
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initializeItems]);
 
   const handleSaveAndReview = useCallback(() => {
     tableRef.current?.flushPendingEdits();
@@ -42,10 +86,6 @@ export function InventoryScreen({navigation}: Props) {
     resetItems();
     setCancelDialogVisible(false);
   }, [resetItems]);
-
-  const handleBackToDashboard = useCallback(() => {
-    navigation.navigate('Dashboard');
-  }, [navigation]);
 
   const buttonPadding = {
     paddingHorizontal: spacing,
@@ -85,6 +125,33 @@ export function InventoryScreen({navigation}: Props) {
       compact
     />
   );
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <Header title="Inventory" showDate compact />
+        <View style={styles.loadingWrap}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text variant="bodyLarge" style={styles.loadingText}>
+            Loading inventory...
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <View style={styles.container}>
+        <Header title="Inventory" showDate compact />
+        <View style={styles.loadingWrap}>
+          <Text variant="bodyLarge" style={styles.errorText}>
+            {loadError}
+          </Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -130,6 +197,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  loadingWrap: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 24,
+  },
+  loadingText: {
+    color: colors.textSecondary,
+  },
+  errorText: {
+    color: colors.error,
+    textAlign: 'center',
   },
   tabletBody: {
     flex: 1,

@@ -17,6 +17,7 @@ interface InventoryDraftContextValue {
   isDirty: boolean;
   getItems: () => InventoryItem[];
   updateQtyEnd: (id: string, value: number) => void;
+  initializeItems: (loaded: InventoryItem[]) => void;
   resetItems: () => void;
 }
 
@@ -28,6 +29,7 @@ export function InventoryDraftProvider({children}: {children: React.ReactNode}) 
   const initialItems = cloneInitialInventory();
   const [items, setItems] = useState<InventoryItem[]>(initialItems);
   const itemsRef = useRef<InventoryItem[]>(initialItems);
+  const baselineRef = useRef<InventoryItem[]>(initialItems);
   const [isDirty, setIsDirty] = useState(false);
 
   const updateQtyEnd = useCallback((id: string, value: number) => {
@@ -41,16 +43,25 @@ export function InventoryDraftProvider({children}: {children: React.ReactNode}) 
 
   const getItems = useCallback(() => itemsRef.current, []);
 
+  const initializeItems = useCallback((loaded: InventoryItem[]) => {
+    const next = loaded.map(item => ({...item}));
+    const baseline = loaded.map(item => ({...item}));
+    itemsRef.current = next;
+    baselineRef.current = baseline;
+    setItems(next);
+    setIsDirty(false);
+  }, []);
+
   const resetItems = useCallback(() => {
-    const next = cloneInitialInventory();
+    const next = baselineRef.current.map(item => ({...item}));
     itemsRef.current = next;
     setItems(next);
     setIsDirty(false);
   }, []);
 
   const value = useMemo(
-    () => ({items, isDirty, getItems, updateQtyEnd, resetItems}),
-    [items, isDirty, getItems, updateQtyEnd, resetItems],
+    () => ({items, isDirty, getItems, updateQtyEnd, initializeItems, resetItems}),
+    [items, isDirty, getItems, updateQtyEnd, initializeItems, resetItems],
   );
 
   return (

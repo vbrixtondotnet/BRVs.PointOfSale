@@ -68,7 +68,7 @@ public class InventoryListController : ControllerBase
                 ItemId = record.ItemId,
                 ItemName = record.ItemName,
                 QtyStart = record.QtyStart,
-                QtyEnd = record.QtyEnd,
+                QtyEnd = record.QtyStart,
                 Unit = record.Unit,
                 UnitCost = record.UnitCost,
             })

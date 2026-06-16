@@ -393,6 +393,76 @@ namespace POS.WebApi.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ItemName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("QtyEnd")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QtyStart")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReportId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("ReportId");
+
+                    b.ToTable("InventoryReports", (string)null);
+                });
+
+            modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryReportMaster", b =>
+                {
+                    b.Property<int>("ReportId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReportId"));
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("ReportDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ReportId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("BranchId", "ReportDate")
+                        .IsUnique();
+
+                    b.ToTable("InventoryReportMasters", (string)null);
+                });
+
             modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryStart", b =>
                 {
                     b.Property<int>("Id")
@@ -489,6 +559,44 @@ namespace POS.WebApi.Data.Migrations
                             InventoryId = 6,
                             QtyStart = 4
                         });
+                });
+
+            modelBuilder.Entity("POS.WebApi.Data.Entities.Replenishment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CriticalQty")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ItemName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("QtyEnd")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReportId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("ReportId");
+
+                    b.ToTable("Replenishments", (string)null);
                 });
 
             modelBuilder.Entity("POS.WebApi.Data.Entities.Role", b =>
@@ -619,6 +727,44 @@ namespace POS.WebApi.Data.Migrations
                     b.Navigation("InventoryItem");
                 });
 
+            modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryReport", b =>
+                {
+                    b.HasOne("POS.WebApi.Data.Entities.InventoryItem", "InventoryItem")
+                        .WithMany("InventoryReports")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("POS.WebApi.Data.Entities.InventoryReportMaster", "Report")
+                        .WithMany("InventoryReports")
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("InventoryItem");
+
+                    b.Navigation("Report");
+                });
+
+            modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryReportMaster", b =>
+                {
+                    b.HasOne("POS.WebApi.Data.Entities.Branch", "Branch")
+                        .WithMany("InventoryReportMasters")
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("POS.WebApi.Data.Entities.User", "User")
+                        .WithMany("InventoryReportMasters")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryStart", b =>
                 {
                     b.HasOne("POS.WebApi.Data.Entities.Branch", "Branch")
@@ -638,6 +784,25 @@ namespace POS.WebApi.Data.Migrations
                     b.Navigation("InventoryItem");
                 });
 
+            modelBuilder.Entity("POS.WebApi.Data.Entities.Replenishment", b =>
+                {
+                    b.HasOne("POS.WebApi.Data.Entities.InventoryItem", "InventoryItem")
+                        .WithMany("Replenishments")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("POS.WebApi.Data.Entities.InventoryReportMaster", "Report")
+                        .WithMany("Replenishments")
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("InventoryItem");
+
+                    b.Navigation("Report");
+                });
+
             modelBuilder.Entity("POS.WebApi.Data.Entities.User", b =>
                 {
                     b.HasOne("POS.WebApi.Data.Entities.Branch", "Branch")
@@ -655,6 +820,8 @@ namespace POS.WebApi.Data.Migrations
 
                     b.Navigation("InventoryLists");
 
+                    b.Navigation("InventoryReportMasters");
+
                     b.Navigation("InventoryStarts");
 
                     b.Navigation("Users");
@@ -666,7 +833,23 @@ namespace POS.WebApi.Data.Migrations
 
                     b.Navigation("InventoryLists");
 
+                    b.Navigation("InventoryReports");
+
                     b.Navigation("InventoryStarts");
+
+                    b.Navigation("Replenishments");
+                });
+
+            modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryReportMaster", b =>
+                {
+                    b.Navigation("InventoryReports");
+
+                    b.Navigation("Replenishments");
+                });
+
+            modelBuilder.Entity("POS.WebApi.Data.Entities.User", b =>
+                {
+                    b.Navigation("InventoryReportMasters");
                 });
 #pragma warning restore 612, 618
         }

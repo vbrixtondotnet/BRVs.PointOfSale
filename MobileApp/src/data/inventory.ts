@@ -65,12 +65,47 @@ export const initialInventory: InventoryItem[] = [
   },
 ];
 
-export function needsReplenishment(item: InventoryItem): boolean {
-  return item.qtyEnd <= item.criticalVolume;
+export interface ReplenishmentItem {
+  id: string;
+  name: string;
+  qtyEnd: number;
+  criticalQty: number;
+  unitCost: number;
 }
 
-export function getReplenishmentItems(items: InventoryItem[]): InventoryItem[] {
-  return items.filter(needsReplenishment);
+export interface BranchInventorySetting {
+  inventoryItemId: number;
+  itemName: string;
+  criticalQty: number;
+  unitCost: number;
+}
+
+export function buildReplenishmentItems(
+  items: InventoryItem[],
+  settings: BranchInventorySetting[],
+): ReplenishmentItem[] {
+  const settingsByItemId = new Map(
+    settings.map(setting => [String(setting.inventoryItemId), setting]),
+  );
+
+  return items
+    .filter(item => {
+      const setting = settingsByItemId.get(item.id);
+      if (!setting) {
+        return false;
+      }
+      return item.qtyEnd <= setting.criticalQty;
+    })
+    .map(item => {
+      const setting = settingsByItemId.get(item.id)!;
+      return {
+        id: item.id,
+        name: item.name,
+        qtyEnd: item.qtyEnd,
+        criticalQty: setting.criticalQty,
+        unitCost: item.unitCost,
+      };
+    });
 }
 
 export function calcUnitsSpent(qtyStart: number, qtyEnd: number): number {
