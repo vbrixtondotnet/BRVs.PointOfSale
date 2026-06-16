@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/API/">
+    <Project Path="API/POS.WebApi.API.csproj" />
+  </Folder>
+  <Folder Name="/Data/">
+    <Project Path="Data/POS.WebApi.Data.csproj" />
+  </Folder>
+  <Folder Name="/Services/">
+    <Project Path="Services/POS.WebApi.Services.csproj" />
+  </Folder>
+</Solution>
