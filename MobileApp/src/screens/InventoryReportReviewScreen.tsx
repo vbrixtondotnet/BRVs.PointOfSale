@@ -23,7 +23,7 @@ import type {RootStackParamList} from '../navigation/types';
 type Props = NativeStackScreenProps<RootStackParamList, 'InventoryReportReview'>;
 
 export function InventoryReportReviewScreen({navigation, route}: Props) {
-  const {items, reportDate} = route.params;
+  const {items, reportDate, itemsNeeded = []} = route.params;
   const {spacing, isTablet} = useResponsive();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -77,7 +77,7 @@ export function InventoryReportReviewScreen({navigation, route}: Props) {
     setErrorDialogVisible(false);
 
     try {
-      await submitInventoryReport(items);
+      await submitInventoryReport(items, itemsNeeded);
       setSuccessDialogVisible(true);
     } catch (error) {
       console.error('Error submitting inventory report:', error);
@@ -85,7 +85,7 @@ export function InventoryReportReviewScreen({navigation, route}: Props) {
     } finally {
       setSubmitting(false);
     }
-  }, [items]);
+  }, [items, itemsNeeded]);
 
   const handleBackToDashboard = useCallback(() => {
     setSuccessDialogVisible(false);
@@ -157,6 +157,9 @@ export function InventoryReportReviewScreen({navigation, route}: Props) {
           items={items}
           reportDate={reportDate}
           replenishmentItems={replenishmentItems}
+          itemsNeeded={itemsNeeded
+            .map(line => line.description.trim())
+            .filter(description => description.length > 0)}
         />
       </ScrollView>
 

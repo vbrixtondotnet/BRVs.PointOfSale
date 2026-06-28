@@ -25,19 +25,19 @@ export function DashboardScreen({navigation}: Props) {
   const menuItems = [
     {
       id: 'inventory',
-      title: 'Inventory Report',
-      subtitle: 'Create Inventory Report for the day',
+      title: 'Inventory',
+      subtitle: 'Start or end daily inventory',
       icon: 'package-variant',
       color: colors.primary,
-      onPress: () => navigation.navigate('Inventory'),
+      onPress: () => navigation.navigate('InventoryMenu'),
     },
     {
       id: 'sales',
-      title: 'Sales Report',
-      subtitle: 'Create Sales Report for the day',
+      title: 'Sales',
+      subtitle: 'Create or view sales reports',
       icon: 'cash-register',
       color: colors.accent,
-      onPress: () => navigation.navigate('Sales'),
+      onPress: () => navigation.navigate('SalesMenu'),
     },
   ];
 

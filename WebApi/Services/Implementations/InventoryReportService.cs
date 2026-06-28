@@ -18,6 +18,7 @@ public class InventoryReportService : IInventoryReportService
     public async Task<SubmitInventoryReportResultDto?> SubmitAsync(
         int userId,
         IReadOnlyList<SubmitInventoryReportItemDto> items,
+        IReadOnlyList<SubmitInventoryReportItemsNeededDto> itemsNeeded,
         CancellationToken cancellationToken = default)
     {
         var branchId = await _dbContext.Users
@@ -79,10 +80,24 @@ public class InventoryReportService : IInventoryReportService
             }
         }
 
-        await _dbContext.InventoryReportMasters.AddAsync(master, cancellationToken);
-
         var tomorrow = DateOnly.FromDateTime(DateTime.Today.AddDays(1));
         var now = DateTime.Now;
+
+        foreach (var item in itemsNeeded)
+        {
+            if (string.IsNullOrWhiteSpace(item.Description))
+            {
+                continue;
+            }
+
+            master.ItemsNeeded.Add(new InventoryReportItemsNeeded
+            {
+                Description = item.Description.Trim(),
+                DateCreated = now,
+            });
+        }
+
+        await _dbContext.InventoryReportMasters.AddAsync(master, cancellationToken);
 
         var existingStarts = await _dbContext.InventoryStarts
             .Where(start => start.BranchId == branchId && start.Date == tomorrow)
@@ -109,6 +124,104 @@ public class InventoryReportService : IInventoryReportService
             InventoryReportCount = master.InventoryReports.Count,
             ReplenishmentCount = master.Replenishments.Count,
             ReportDate = reportDate,
+        };
+    }
+
+    public async Task<IReadOnlyList<InventoryReportMasterListDto>> GetMastersByUserBranchAsync(
+        int userId,
+        CancellationToken cancellationToken = default)
+    {
+        var branchId = await _dbContext.Users
+            .AsNoTracking()
+            .Where(user => user.Id == userId)
+            .Select(user => user.BranchId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (branchId == 0)
+        {
+            return [];
+        }
+
+        return await _dbContext.InventoryReportMasters
+            .AsNoTracking()
+            .Where(master => master.BranchId == branchId)
+            .OrderByDescending(master => master.ReportDate)
+            .ThenByDescending(master => master.ReportId)
+            .Select(master => new InventoryReportMasterListDto
+            {
+                ReportId = master.ReportId,
+                ReportDate = master.ReportDate,
+                SubmittedBy = master.User.FirstName + " " + master.User.LastName,
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<InventoryReportDetailDto?> GetDetailAsync(
+        int reportId,
+        int userId,
+        CancellationToken cancellationToken = default)
+    {
+        var branchId = await _dbContext.Users
+            .AsNoTracking()
+            .Where(user => user.Id == userId)
+            .Select(user => user.BranchId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (branchId == 0)
+        {
+            return null;
+        }
+
+        var master = await _dbContext.InventoryReportMasters
+            .AsNoTracking()
+            .Include(m => m.InventoryReports)
+            .Include(m => m.Replenishments)
+            .Include(m => m.ItemsNeeded)
+            .FirstOrDefaultAsync(
+                m => m.ReportId == reportId && m.BranchId == branchId,
+                cancellationToken);
+
+        if (master is null)
+        {
+            return null;
+        }
+
+        return new InventoryReportDetailDto
+        {
+            ReportId = master.ReportId,
+            ReportDate = master.ReportDate,
+            BranchId = master.BranchId,
+            UserId = master.UserId,
+            Items = master.InventoryReports
+                .OrderBy(report => report.ItemName)
+                .Select(report => new InventoryReportDetailItemDto
+                {
+                    ItemId = report.ItemId,
+                    ItemName = report.ItemName,
+                    QtyStart = report.QtyStart,
+                    QtyEnd = report.QtyEnd,
+                    Unit = report.Unit,
+                    UnitCost = report.UnitCost,
+                })
+                .ToList(),
+            Replenishments = master.Replenishments
+                .OrderBy(replenishment => replenishment.ItemName)
+                .Select(replenishment => new InventoryReportDetailReplenishmentDto
+                {
+                    ItemId = replenishment.ItemId,
+                    ItemName = replenishment.ItemName,
+                    QtyEnd = replenishment.QtyEnd,
+                    CriticalQty = replenishment.CriticalQty,
+                    UnitCost = replenishment.UnitCost,
+                })
+                .ToList(),
+            ItemsNeeded = master.ItemsNeeded
+                .OrderBy(item => item.DateCreated)
+                .Select(item => new InventoryReportDetailItemsNeededDto
+                {
+                    Description = item.Description,
+                })
+                .ToList(),
         };
     }
 }

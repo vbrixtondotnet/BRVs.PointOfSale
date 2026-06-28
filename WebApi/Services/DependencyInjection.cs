@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddScoped<IBranchInventorySettingsService, BranchInventorySettingsService>();
         services.AddScoped<IInventoryReportService, InventoryReportService>();
         services.AddScoped<ISalesReportService, SalesReportService>();
+        services.AddScoped<IInventoryStartService, InventoryStartService>();
 
         return services;
     }

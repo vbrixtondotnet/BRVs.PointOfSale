@@ -17,4 +17,6 @@ public class InventoryReportMaster
     public ICollection<InventoryReport> InventoryReports { get; set; } = [];
 
     public ICollection<Replenishment> Replenishments { get; set; } = [];
+
+    public ICollection<InventoryReportItemsNeeded> ItemsNeeded { get; set; } = [];
 }

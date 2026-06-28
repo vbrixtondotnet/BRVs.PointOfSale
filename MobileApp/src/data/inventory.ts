@@ -130,3 +130,15 @@ export function formatUnitCost(value: number): string {
 export function formatCurrency(value: number): string {
   return `₱${formatUnitCost(value)}`;
 }
+
+export interface ItemNeededLine {
+  id: string;
+  description: string;
+}
+
+export function createItemNeededLine(): ItemNeededLine {
+  return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    description: '',
+  };
+}

@@ -436,6 +436,32 @@ namespace POS.WebApi.Data.Migrations
                     b.ToTable("InventoryReports", (string)null);
                 });
 
+            modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryReportItemsNeeded", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("ReportId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportId");
+
+                    b.ToTable("InventoryReportItemsNeeded", (string)null);
+                });
+
             modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryReportMaster", b =>
                 {
                     b.Property<int>("ReportId")
@@ -862,6 +888,17 @@ namespace POS.WebApi.Data.Migrations
                     b.Navigation("Report");
                 });
 
+            modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryReportItemsNeeded", b =>
+                {
+                    b.HasOne("POS.WebApi.Data.Entities.InventoryReportMaster", "Report")
+                        .WithMany("ItemsNeeded")
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Report");
+                });
+
             modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryReportMaster", b =>
                 {
                     b.HasOne("POS.WebApi.Data.Entities.Branch", "Branch")
@@ -991,6 +1028,8 @@ namespace POS.WebApi.Data.Migrations
             modelBuilder.Entity("POS.WebApi.Data.Entities.InventoryReportMaster", b =>
                 {
                     b.Navigation("InventoryReports");
+
+                    b.Navigation("ItemsNeeded");
 
                     b.Navigation("Replenishments");
                 });

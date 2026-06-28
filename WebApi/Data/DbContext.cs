@@ -44,6 +44,8 @@ public class POSDbContext : DbContext
 
     public DbSet<SalesReportsExpense> SalesReportsExpenses => Set<SalesReportsExpense>();
 
+    public DbSet<InventoryReportItemsNeeded> InventoryReportItemsNeeded => Set<InventoryReportItemsNeeded>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -543,6 +545,19 @@ public class POSDbContext : DbContext
             entity.HasOne(expense => expense.Report)
                 .WithMany(report => report.Expenses)
                 .HasForeignKey(expense => expense.ReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<InventoryReportItemsNeeded>(entity =>
+        {
+            entity.ToTable("InventoryReportItemsNeeded");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Description).IsRequired().HasMaxLength(300);
+            entity.Property(item => item.DateCreated).IsRequired();
+
+            entity.HasOne(item => item.Report)
+                .WithMany(master => master.ItemsNeeded)
+                .HasForeignKey(item => item.ReportId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

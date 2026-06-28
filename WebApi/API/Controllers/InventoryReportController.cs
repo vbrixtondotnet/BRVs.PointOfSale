@@ -51,9 +51,17 @@ public class InventoryReportController : ControllerBase
             })
             .ToList();
 
+        var itemsNeeded = request.ItemsNeeded?
+            .Select(item => new SubmitInventoryReportItemsNeededDto
+            {
+                Description = item.Description,
+            })
+            .ToList() ?? [];
+
         var result = await _inventoryReportService.SubmitAsync(
             LoggedInUserId,
             items,
+            itemsNeeded,
             cancellationToken);
 
         if (result is null)
@@ -66,6 +74,87 @@ public class InventoryReportController : ControllerBase
             InventoryReportCount = result.InventoryReportCount,
             ReplenishmentCount = result.ReplenishmentCount,
             ReportDate = result.ReportDate,
+        });
+    }
+
+    [HttpGet("masters")]
+    public async Task<ActionResult<IReadOnlyList<InventoryReportMasterListResponse>>> GetMasters(
+        CancellationToken cancellationToken)
+    {
+        var user = await _userService.GetByIdAsync(LoggedInUserId, cancellationToken);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        var masters = await _inventoryReportService.GetMastersByUserBranchAsync(
+            LoggedInUserId,
+            cancellationToken);
+
+        return Ok(masters.Select(master => new InventoryReportMasterListResponse
+        {
+            ReportId = master.ReportId,
+            ReportDate = master.ReportDate,
+            SubmittedBy = master.SubmittedBy,
+        }).ToList());
+    }
+
+    [HttpGet("{reportId:int}")]
+    public async Task<ActionResult<InventoryReportDetailResponse>> GetDetail(
+        int reportId,
+        CancellationToken cancellationToken)
+    {
+        var user = await _userService.GetByIdAsync(LoggedInUserId, cancellationToken);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        var detail = await _inventoryReportService.GetDetailAsync(
+            reportId,
+            LoggedInUserId,
+            cancellationToken);
+
+        if (detail is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(new InventoryReportDetailResponse
+        {
+            ReportId = detail.ReportId,
+            ReportDate = detail.ReportDate,
+            BranchId = detail.BranchId,
+            UserId = detail.UserId,
+            Items = detail.Items
+                .Select(item => new InventoryReportDetailItemResponse
+                {
+                    ItemId = item.ItemId,
+                    ItemName = item.ItemName,
+                    QtyStart = item.QtyStart,
+                    QtyEnd = item.QtyEnd,
+                    Unit = item.Unit,
+                    UnitCost = item.UnitCost,
+                })
+                .ToList(),
+            Replenishments = detail.Replenishments
+                .Select(replenishment => new InventoryReportDetailReplenishmentResponse
+                {
+                    ItemId = replenishment.ItemId,
+                    ItemName = replenishment.ItemName,
+                    QtyEnd = replenishment.QtyEnd,
+                    CriticalQty = replenishment.CriticalQty,
+                    UnitCost = replenishment.UnitCost,
+                })
+                .ToList(),
+            ItemsNeeded = detail.ItemsNeeded
+                .Select(item => new InventoryReportDetailItemsNeededResponse
+                {
+                    Description = item.Description,
+                })
+                .ToList(),
         });
     }
 }

@@ -37,12 +37,14 @@ interface InventoryReportDocumentProps {
   items: InventoryItem[];
   reportDate: string;
   replenishmentItems: ReplenishmentItem[];
+  itemsNeeded?: string[];
 }
 
 export function InventoryReportDocument({
   items,
   reportDate,
   replenishmentItems,
+  itemsNeeded = [],
 }: InventoryReportDocumentProps) {
   const {isTablet, fontSize, spacing, width} = useResponsive();
   const docMaxWidth = isTablet ? Math.min(width * 0.82, 760) : width - spacing * 2;
@@ -237,6 +239,30 @@ export function InventoryReportDocument({
               )}
             </DataTable>
           </View>
+
+          <View style={styles.itemsNeededSection}>
+            <Text style={[styles.sectionTitle, {fontSize: headerFont}]}>
+              Items Needed for Tomorrow
+            </Text>
+            {itemsNeeded.length === 0 ? (
+              <Text style={[styles.itemsNeededEmpty, {fontSize: bodyFont}]}>
+                No items needed for tomorrow.
+              </Text>
+            ) : (
+              itemsNeeded.map((description, index) => (
+                <View
+                  key={`${index}-${description}`}
+                  style={[
+                    styles.itemsNeededRow,
+                    index % 2 === 0 ? styles.rowEven : styles.rowOdd,
+                  ]}>
+                  <Text style={[styles.itemsNeededText, {fontSize: bodyFont}]}>
+                    {description}
+                  </Text>
+                </View>
+              ))
+            )}
+          </View>
         </ScrollView>
       </View>
     </View>
@@ -347,6 +373,23 @@ const styles = StyleSheet.create({
   },
   replenishmentsSection: {
     marginTop: 4,
+  },
+  itemsNeededSection: {
+    marginTop: 12,
+  },
+  itemsNeededEmpty: {
+    color: colors.textSecondary,
+    fontStyle: 'italic',
+    paddingVertical: 6,
+  },
+  itemsNeededRow: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+  },
+  itemsNeededText: {
+    color: colors.text,
   },
   sectionTitle: {
     fontWeight: '700',
