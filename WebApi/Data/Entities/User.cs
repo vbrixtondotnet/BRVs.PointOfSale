@@ -17,4 +17,6 @@ public class User
     public Branch? Branch { get; set; }
 
     public ICollection<InventoryReportMaster> InventoryReportMasters { get; set; } = [];
+
+    public ICollection<SalesReport> SalesReports { get; set; } = [];
 }

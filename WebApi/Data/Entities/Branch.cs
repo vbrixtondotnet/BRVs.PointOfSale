@@ -23,4 +23,6 @@ public class Branch
     public ICollection<InventoryStart> InventoryStarts { get; set; } = [];
 
     public ICollection<InventoryReportMaster> InventoryReportMasters { get; set; } = [];
+
+    public ICollection<SalesReport> SalesReports { get; set; } = [];
 }

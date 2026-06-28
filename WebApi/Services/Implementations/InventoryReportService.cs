@@ -80,6 +80,28 @@ public class InventoryReportService : IInventoryReportService
         }
 
         await _dbContext.InventoryReportMasters.AddAsync(master, cancellationToken);
+
+        var tomorrow = DateOnly.FromDateTime(DateTime.Today.AddDays(1));
+        var now = DateTime.Now;
+
+        var existingStarts = await _dbContext.InventoryStarts
+            .Where(start => start.BranchId == branchId && start.Date == tomorrow)
+            .ToListAsync(cancellationToken);
+        _dbContext.InventoryStarts.RemoveRange(existingStarts);
+
+        foreach (var report in master.InventoryReports)
+        {
+            await _dbContext.InventoryStarts.AddAsync(new InventoryStart
+            {
+                InventoryId = report.ItemId,
+                BranchId = branchId,
+                QtyStart = report.QtyEnd,
+                Date = tomorrow,
+                DateCreated = now,
+                DateModified = now,
+            }, cancellationToken);
+        }
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return new SubmitInventoryReportResultDto

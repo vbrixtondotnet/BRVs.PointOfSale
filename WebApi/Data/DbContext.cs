@@ -40,6 +40,10 @@ public class POSDbContext : DbContext
 
     public DbSet<InventoryReportMaster> InventoryReportMasters => Set<InventoryReportMaster>();
 
+    public DbSet<SalesReport> SalesReports => Set<SalesReport>();
+
+    public DbSet<SalesReportsExpense> SalesReportsExpenses => Set<SalesReportsExpense>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -496,6 +500,50 @@ public class POSDbContext : DbContext
                 .WithMany(item => item.Replenishments)
                 .HasForeignKey(replenishment => replenishment.ItemId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<SalesReport>(entity =>
+        {
+            entity.ToTable("SalesReports");
+            entity.HasKey(report => report.Id);
+            entity.Property(report => report.ReportDate).HasColumnType("date");
+            entity.Property(report => report.CashStartAmount).HasPrecision(18, 2);
+            entity.Property(report => report.GcashTotalAmount).HasPrecision(18, 2);
+            entity.Property(report => report.CashEndTotal).HasPrecision(18, 2);
+            entity.Property(report => report.CashBalance).HasPrecision(18, 2);
+            entity.Property(report => report.NetSales).HasPrecision(18, 2);
+            entity.Property(report => report.CashOut).HasPrecision(18, 2);
+            entity.Property(report => report.Deno5).HasDefaultValue(0);
+            entity.Property(report => report.Deno10).HasDefaultValue(0);
+            entity.Property(report => report.Deno20).HasDefaultValue(0);
+            entity.Property(report => report.Deno50).HasDefaultValue(0);
+            entity.Property(report => report.Deno100).HasDefaultValue(0);
+            entity.Property(report => report.Deno500).HasDefaultValue(0);
+            entity.Property(report => report.Deno1000).HasDefaultValue(0);
+            entity.HasIndex(report => new { report.BranchId, report.ReportDate }).IsUnique();
+
+            entity.HasOne(report => report.User)
+                .WithMany(user => user.SalesReports)
+                .HasForeignKey(report => report.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(report => report.Branch)
+                .WithMany(branch => branch.SalesReports)
+                .HasForeignKey(report => report.BranchId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<SalesReportsExpense>(entity =>
+        {
+            entity.ToTable("SalesReportsExpenses");
+            entity.HasKey(expense => expense.Id);
+            entity.Property(expense => expense.Description).IsRequired().HasMaxLength(300);
+            entity.Property(expense => expense.Amount).HasPrecision(18, 2).IsRequired();
+
+            entity.HasOne(expense => expense.Report)
+                .WithMany(report => report.Expenses)
+                .HasForeignKey(expense => expense.ReportId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

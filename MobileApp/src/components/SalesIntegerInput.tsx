@@ -1,25 +1,33 @@
 import React, {useCallback, useState} from 'react';
-import {StyleSheet, TextInput, View} from 'react-native';
+import {StyleSheet, Text, TextInput, View} from 'react-native';
+import {getIntegerInputError, parseInteger, sanitizeIntegerInput} from '../data/sales';
 import {colors} from '../theme/colors';
 import {useResponsive} from '../utils/responsive';
-import {parseInteger, sanitizeIntegerInput} from '../data/sales';
 
 interface SalesIntegerInputProps {
   value: number;
   onChange: (value: number) => void;
   compact?: boolean;
+  width?: number;
 }
 
 export function SalesIntegerInput({
   value,
   onChange,
   compact = false,
+  width,
 }: SalesIntegerInputProps) {
-  const {isTablet, fontSize} = useResponsive();
+  const {isTablet, fontSize, touchTarget} = useResponsive();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const bodyFont = compact ? fontSize.small : fontSize.body;
-  const inputHeight = compact ? (isTablet ? 40 : 36) : 44;
+  const inputHeight = compact
+    ? isTablet
+      ? 40
+      : 36
+    : Math.max(44, touchTarget * 0.7);
+  const inputWidth = width ?? (compact ? (isTablet ? 120 : 100) : undefined);
 
   const commitValue = useCallback(
     (nextValue: number, endEditing = true) => {
@@ -27,6 +35,7 @@ export function SalesIntegerInput({
       if (endEditing) {
         setIsEditing(false);
         setDraft('');
+        setError(null);
       }
     },
     [onChange],
@@ -34,15 +43,25 @@ export function SalesIntegerInput({
 
   const handleFocus = useCallback(() => {
     setDraft('');
+    setError(null);
     setIsEditing(true);
   }, []);
 
   const handleChangeText = useCallback(
     (text: string) => {
-      const sanitized = sanitizeIntegerInput(text);
-      if (sanitized === null) {
+      const validationError = getIntegerInputError(text);
+      if (validationError) {
+        setError(validationError);
         return;
       }
+
+      const sanitized = sanitizeIntegerInput(text);
+      if (sanitized === null) {
+        setError('Enter a valid whole number.');
+        return;
+      }
+
+      setError(null);
       setDraft(sanitized);
       if (sanitized !== '') {
         commitValue(parseInteger(sanitized), false);
@@ -54,13 +73,14 @@ export function SalesIntegerInput({
   const handleBlur = useCallback(() => {
     if (draft.trim() === '') {
       setIsEditing(false);
+      setError(null);
       return;
     }
     commitValue(parseInteger(draft));
   }, [commitValue, draft]);
 
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, inputWidth ? {width: inputWidth} : styles.wrapFlex]}>
       <TextInput
         value={isEditing ? draft : String(value)}
         onChangeText={handleChangeText}
@@ -69,19 +89,29 @@ export function SalesIntegerInput({
         keyboardType="number-pad"
         style={[
           styles.input,
+          error ? styles.inputError : null,
           {
             fontSize: bodyFont,
             minHeight: inputHeight,
           },
+          inputWidth ? {width: inputWidth} : styles.inputFlex,
         ]}
         textAlign="right"
       />
+      {error ? (
+        <Text style={[styles.errorText, {fontSize: fontSize.small - 1}]}>
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: {
+    alignSelf: 'stretch',
+  },
+  wrapFlex: {
     flex: 1,
   },
   input: {
@@ -93,6 +123,16 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     paddingHorizontal: 8,
     paddingVertical: 0,
+  },
+  inputError: {
+    borderColor: colors.error,
+  },
+  inputFlex: {
     width: '100%',
+  },
+  errorText: {
+    color: colors.error,
+    marginTop: 4,
+    textAlign: 'right',
   },
 });

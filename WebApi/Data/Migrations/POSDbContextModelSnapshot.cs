@@ -637,6 +637,122 @@ namespace POS.WebApi.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("POS.WebApi.Data.Entities.SalesReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("CashBalance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CashEndTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CashOut")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CashStartAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Deno10")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("Deno100")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("Deno1000")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("Deno20")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("Deno5")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("Deno50")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("Deno500")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<decimal>("GcashTotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("NetSales")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateOnly>("ReportDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TotalBowlsSold")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("BranchId", "ReportDate")
+                        .IsUnique();
+
+                    b.ToTable("SalesReports", (string)null);
+                });
+
+            modelBuilder.Entity("POS.WebApi.Data.Entities.SalesReportsExpense", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("ReportId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportId");
+
+                    b.ToTable("SalesReportsExpenses", (string)null);
+                });
+
             modelBuilder.Entity("POS.WebApi.Data.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -803,6 +919,36 @@ namespace POS.WebApi.Data.Migrations
                     b.Navigation("Report");
                 });
 
+            modelBuilder.Entity("POS.WebApi.Data.Entities.SalesReport", b =>
+                {
+                    b.HasOne("POS.WebApi.Data.Entities.Branch", "Branch")
+                        .WithMany("SalesReports")
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("POS.WebApi.Data.Entities.User", "User")
+                        .WithMany("SalesReports")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("POS.WebApi.Data.Entities.SalesReportsExpense", b =>
+                {
+                    b.HasOne("POS.WebApi.Data.Entities.SalesReport", "Report")
+                        .WithMany("Expenses")
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Report");
+                });
+
             modelBuilder.Entity("POS.WebApi.Data.Entities.User", b =>
                 {
                     b.HasOne("POS.WebApi.Data.Entities.Branch", "Branch")
@@ -823,6 +969,8 @@ namespace POS.WebApi.Data.Migrations
                     b.Navigation("InventoryReportMasters");
 
                     b.Navigation("InventoryStarts");
+
+                    b.Navigation("SalesReports");
 
                     b.Navigation("Users");
                 });
@@ -847,9 +995,16 @@ namespace POS.WebApi.Data.Migrations
                     b.Navigation("Replenishments");
                 });
 
+            modelBuilder.Entity("POS.WebApi.Data.Entities.SalesReport", b =>
+                {
+                    b.Navigation("Expenses");
+                });
+
             modelBuilder.Entity("POS.WebApi.Data.Entities.User", b =>
                 {
                     b.Navigation("InventoryReportMasters");
+
+                    b.Navigation("SalesReports");
                 });
 #pragma warning restore 612, 618
         }

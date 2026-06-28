@@ -40,6 +40,25 @@ export function createInitialDenominations(): DenominationRow[] {
   }));
 }
 
+export function getDenominationCount(
+  rows: DenominationRow[],
+  denomination: CashDenomination,
+): number {
+  return rows.find(row => row.denomination === denomination)?.count ?? 0;
+}
+
+export function mapDenominationCounts(rows: DenominationRow[]) {
+  return {
+    deno5: getDenominationCount(rows, 5),
+    deno10: getDenominationCount(rows, 10),
+    deno20: getDenominationCount(rows, 20),
+    deno50: getDenominationCount(rows, 50),
+    deno100: getDenominationCount(rows, 100),
+    deno500: getDenominationCount(rows, 500),
+    deno1000: getDenominationCount(rows, 1000),
+  };
+}
+
 export function roundCurrency(value: number): number {
   return Math.round(value * 100) / 100;
 }
@@ -68,6 +87,22 @@ export function parseDecimal(text: string): number {
     return 0;
   }
   return roundCurrency(Math.max(0, parsed));
+}
+
+export function getIntegerInputError(text: string): string | null {
+  if (text === '') {
+    return null;
+  }
+  if (text.includes('.') || text.includes(',')) {
+    return 'Whole numbers only. Decimals are not allowed.';
+  }
+  if (text.includes('-')) {
+    return 'Negative values are not allowed.';
+  }
+  if (!/^\d+$/.test(text)) {
+    return 'Enter a valid whole number.';
+  }
+  return null;
 }
 
 export function sanitizeIntegerInput(text: string): string | null {
