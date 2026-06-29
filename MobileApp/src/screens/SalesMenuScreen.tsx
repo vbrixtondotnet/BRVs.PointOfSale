@@ -28,7 +28,7 @@ export function SalesMenuScreen({navigation}: Props) {
       subtitle: 'Review submitted sales reports',
       icon: 'file-document-multiple-outline',
       color: colors.accent,
-      onPress: () => {},
+      onPress: () => navigation.navigate('SalesReportsList'),
     },
   ];
 

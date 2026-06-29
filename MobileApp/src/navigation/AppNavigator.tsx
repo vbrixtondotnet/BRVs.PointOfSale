@@ -10,6 +10,8 @@ import {InventoryReportsListScreen} from '../screens/InventoryReportsListScreen'
 import {InventoryScreen} from '../screens/InventoryScreen';
 import {StartInventoryScreen} from '../screens/StartInventoryScreen';
 import {SalesMenuScreen} from '../screens/SalesMenuScreen';
+import {SalesReportDetailScreen} from '../screens/SalesReportDetailScreen';
+import {SalesReportsListScreen} from '../screens/SalesReportsListScreen';
 import {SalesScreen} from '../screens/SalesScreen';
 import type {RootStackParamList} from './types';
 
@@ -42,6 +44,14 @@ export function AppNavigator() {
           component={InventoryReportDetailScreen}
         />
         <Stack.Screen name="Sales" component={SalesScreen} />
+        <Stack.Screen
+          name="SalesReportsList"
+          component={SalesReportsListScreen}
+        />
+        <Stack.Screen
+          name="SalesReportDetail"
+          component={SalesReportDetailScreen}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

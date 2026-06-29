@@ -7,6 +7,10 @@ export type RootStackParamList = {
   SalesMenu: undefined;
   Inventory: undefined;
   Sales: undefined;
+  SalesReportsList: undefined;
+  SalesReportDetail: {
+    reportId: number;
+  };
   InventoryReportReview: {
     items: InventoryItem[];
     reportDate: string;

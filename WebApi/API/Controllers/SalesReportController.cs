@@ -73,4 +73,77 @@ public class SalesReportController : ControllerBase
             ReportDate = result.ReportDate,
         });
     }
+
+    [HttpGet("masters")]
+    public async Task<ActionResult<IReadOnlyList<SalesReportMasterListResponse>>> GetMasters(
+        CancellationToken cancellationToken)
+    {
+        var user = await _userService.GetByIdAsync(LoggedInUserId, cancellationToken);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        var masters = await _salesReportService.GetMastersByUserBranchAsync(
+            LoggedInUserId,
+            cancellationToken);
+
+        return Ok(masters.Select(master => new SalesReportMasterListResponse
+        {
+            ReportId = master.ReportId,
+            ReportDate = master.ReportDate,
+            SubmittedBy = master.SubmittedBy,
+        }).ToList());
+    }
+
+    [HttpGet("{reportId:int}")]
+    public async Task<ActionResult<SalesReportDetailResponse>> GetDetail(
+        int reportId,
+        CancellationToken cancellationToken)
+    {
+        var user = await _userService.GetByIdAsync(LoggedInUserId, cancellationToken);
+
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        var detail = await _salesReportService.GetDetailAsync(
+            reportId,
+            LoggedInUserId,
+            cancellationToken);
+
+        if (detail is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(new SalesReportDetailResponse
+        {
+            ReportId = detail.ReportId,
+            ReportDate = detail.ReportDate,
+            CashStartAmount = detail.CashStartAmount,
+            GcashTotalAmount = detail.GcashTotalAmount,
+            CashEndTotal = detail.CashEndTotal,
+            CashBalance = detail.CashBalance,
+            NetSales = detail.NetSales,
+            CashOut = detail.CashOut,
+            TotalBowlsSold = detail.TotalBowlsSold,
+            Deno5 = detail.Deno5,
+            Deno10 = detail.Deno10,
+            Deno20 = detail.Deno20,
+            Deno50 = detail.Deno50,
+            Deno100 = detail.Deno100,
+            Deno500 = detail.Deno500,
+            Deno1000 = detail.Deno1000,
+            Expenses = detail.Expenses
+                .Select(expense => new SalesReportDetailExpenseResponse
+                {
+                    Description = expense.Description,
+                    Amount = expense.Amount,
+                })
+                .ToList(),
+        });
+    }
 }
